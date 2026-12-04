@@ -106,6 +106,7 @@ L["Den of Nalorakk"] = true
 L["Blinding Vale"] = true
 L["Voidscar Arena"] = true
 L["Altar of Fangs"] = true
+L["Threagar's Stand"] = true
 L["Opera Hall"] = true
 
 -- Gossips / Events
