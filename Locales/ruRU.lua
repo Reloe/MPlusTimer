@@ -108,7 +108,7 @@ L["Den of Nalorakk"] = "Берлога Налоракка"
 L["Blinding Vale"] = "Слепящая долина"
 L["Voidscar Arena"] = "Арена Шрама Бездны"
 L["Altar of Fangs"] = "Алтарь Клыков"
-L["Threagar's Stand"] = "Застава Траэгаров"
+L["Thraegar's Stand"] = "Застава Траэгаров"
 L["Opera Hall"] = "Каражан: Оперный зал"
 
 -- Gossips / Events
