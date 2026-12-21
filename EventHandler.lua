@@ -7,6 +7,7 @@ f:RegisterEvent("CHALLENGE_MODE_KEYSTONE_RECEPTABLE_OPEN")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:RegisterEvent("CHALLENGE_MODE_START")
+f:RegisterEvent("CHALLENGE_MODE_RESET")
 f:RegisterEvent("CHALLENGE_MODE_DEATH_COUNT_UPDATED")
 f:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 f:RegisterEvent("ADDON_LOADED")
@@ -36,6 +37,21 @@ function MPT:ToggleEventRegister(On)
             self.Timer = nil
         end
         f:UnregisterEvent("UNIT_DIED")
+    end
+end
+
+local function ShouldHideTracker()
+    if not MPT.HideTracker or not IsInInstance() then return false end
+    return C_ChallengeMode.IsChallengeModeActive() or C_ChallengeMode.GetChallengeCompletionInfo().time ~= 0
+end
+
+local EllesmereTrackerHidden = false
+function MPT:UpdateEllesmereTracker()
+    if not self.Hooked or not _G._EQT_SetSuppressed then return end
+    local Hide = ShouldHideTracker()
+    if Hide ~= EllesmereTrackerHidden then
+        _G._EQT_SetSuppressed("MPlusTimer", Hide)
+        EllesmereTrackerHidden = Hide
     end
 end
 
@@ -101,13 +117,14 @@ function MPT:EventHandler(e, ...) -- internal checks whether the event comes fro
         if login or reload then
             C_Timer.After(10, function() self:EventHandler("PLAYER_ENTERING_WORLD", false, false, true) end) -- re initiate after 10 seconds as a lot of this data is not available on initial login
         end
-        if self.HideTracker and not self.Hooked then
+        if not self.Hooked then
             self.Hooked = true
             local frame = C_AddOns.IsAddOnLoaded("!KalielsTracker") and _G["!KalielsTrackerFrame"] or ObjectiveTrackerFrame
             hooksecurefunc(frame, "Show", function()
-                if IsInInstance() and (C_ChallengeMode.IsChallengeModeActive() or C_ChallengeMode.GetChallengeCompletionInfo().time ~= 0) then frame:Hide() end
+                if ShouldHideTracker() then frame:Hide() end
             end)
         end
+        self:UpdateEllesmereTracker()
         if C_ChallengeMode.IsChallengeModeActive() then
             StorePlayerGUIDs()
             self:Init(false)
@@ -119,10 +136,13 @@ function MPT:EventHandler(e, ...) -- internal checks whether the event comes fro
     elseif e == "CHALLENGE_MODE_DEATH_COUNT_UPDATED" then
         self:UpdateKeyInfo(false, true)
     elseif e == "CHALLENGE_MODE_START" then
+        self:UpdateEllesmereTracker()
         self.PlayerDeaths = {}
         StorePlayerGUIDs()
         self:Init()
         self:ToggleEventRegister(true)
+    elseif e == "CHALLENGE_MODE_RESET" then
+        self:UpdateEllesmereTracker()
     elseif e == "CHALLENGE_MODE_COMPLETED" then
         self:UpdateTimerBar(false, true, false)
         self:UpdateEnemyForces(false, false, true)

@@ -103,6 +103,7 @@ function MPT:LoadProfile(name)
         end
         self.ActiveProfile = name
         MPTSV.ProfileKey[ProfileKey] = name
+        self:UpdateEllesmereTracker()
         self:UpdateDisplay()
     elseif MPTSV.ProfileKey[ProfileKey] and MPTSV.Profiles[MPTSV.ProfileKey[ProfileKey]] then -- load saved profile if no profile name was provided/the requested profile doesn't exist
         if MPTSV.MainProfile and MPTSV.ProfileKey[ProfileKey] == "default" then
@@ -214,6 +215,7 @@ function MPT:SetSV(key, value, update)
         else
             MPTSV.Profiles[self.ActiveProfile][key] = value
             self[key] = value
+            if key == "HideTracker" then self:UpdateEllesmereTracker() end
         end
     elseif MPTSV.Profiles[self.ActiveProfile] then -- full SV update
         for k, v in pairs(MPTSV.Profiles[self.ActiveProfile]) do
